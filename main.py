@@ -22,21 +22,19 @@ client = AsyncOpenAI(
 
 ENGINE_PROFILES = {
     "balanced": {
-        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "pass1_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "pass2_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
         "thinking": False,
-        "temperature": 0.92,
-        "top_p": 0.95,
     },
     "deep": {
-        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "pass1_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "pass2_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "thinking": True,
-        "temperature": 0.95,
-        "top_p": 0.95,
     },
 }
 
 MAX_WORDS = 30000
-CHUNK_TARGET_WORDS = 1000
+CHUNK_TARGET_WORDS = 950
 
 MATH_PATTERNS = [
     r"\$\$[\s\S]+?\$\$",
@@ -46,6 +44,26 @@ MATH_PATTERNS = [
     r"(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\$)\$(?!\$)",
 ]
 COMBINED_MATH_REGEX = re.compile("|".join(MATH_PATTERNS))
+
+# Post-processing lexicon scrubbers for residual LLM giveaways
+BANNED_REPLACEMENTS = [
+    (r"\bdelve into\b", "examine"),
+    (r"\bdelving into\b", "examining"),
+    (r"\bmoreover,\s*", ""),
+    (r"\bfurthermore,\s*", "On top of that, "),
+    (r"\bin conclusion,\s*", ""),
+    (r"\bit is crucial to note that\s*", ""),
+    (r"\bit is important to note that\s*", ""),
+    (r"\bplays a pivotal role in\b", "shapes"),
+    (r"\bserves as a testament to\b", "reflects"),
+    (r"\bcomprehensive\b", "thorough"),
+    (r"\bunderscores\b", "highlights"),
+    (r"\blandscape\b", "field"),
+    (r"\bleverage\b", "use"),
+    (r"\bleveraging\b", "using"),
+    (r"\bfoster\b", "encourage"),
+    (r"\bnuanced\b", "subtle"),
+]
 
 
 class HumanizeRequest(BaseModel):
@@ -92,6 +110,18 @@ def restore_entities(text: str, store: Dict[str, str]) -> str:
     return text
 
 
+def apply_human_micro_edits(text: str) -> str:
+    """Lightweight deterministic pass that removes residual LLM clichés and softens uniform cadence."""
+    cleaned = text
+    for pattern, repl in BANNED_REPLACEMENTS:
+        cleaned = re.sub(pattern, repl, cleaned, flags=re.IGNORECASE)
+    # Clean up double spaces created by stripped filler openers
+    cleaned = re.sub(r" {2,}", " ", cleaned)
+    # Capitalize sentence starts after stripped transitional openers
+    cleaned = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), cleaned)
+    return cleaned
+
+
 def split_into_chunks(text: str, target_words: int = CHUNK_TARGET_WORDS) -> List[str]:
     paragraphs = re.split(r"(\n\s*\n)", text)
     chunks: List[str] = []
@@ -114,51 +144,81 @@ def split_into_chunks(text: str, target_words: int = CHUNK_TARGET_WORDS) -> List
     return [c for c in chunks if c.strip()]
 
 
-def build_system_prompt(tone: str) -> str:
-    tone_directives = {
-        "professional": "Write in an authoritative, natural executive voice—clear, idiomatic, and grounded like an experienced industry practitioner.",
-        "academic": "Write in fluid, publication-grade scholarly prose with sophisticated clause variety, active-passive balance, and authentic academic cadence.",
-        "conversational": "Write in a warm, effortless, everyday human voice with natural rhythm and direct phrasing.",
+def build_pass1_prompt(tone: str) -> str:
+    tone_map = {
+        "professional": "an experienced domain practitioner writing a clear, direct internal briefing",
+        "academic": "a human researcher writing a peer-reviewed manuscript with genuine scholarly voice",
+        "conversational": "an articulate human writer explaining ideas naturally in plain, direct language",
     }
-    selected_tone = tone_directives.get(tone, tone_directives["professional"])
+    persona = tone_map.get(tone, tone_map["professional"])
 
     return (
-        "You are a senior human editor performing a deep structural rewrite. Your job is to completely re-express the user's ideas in fresh, natural human prose so zero AI-detection fingerprints remain.\n"
-        f"{selected_tone}\n\n"
-        "MANDATORY TRANSFORMATION RULES:\n"
-        "1. NEVER copy the source's sentence skeletons, phrasing, or n-grams. Reconstruct every sentence from the ground up using fresh vocabulary, varied clause order (lead with subordinate clauses, conditions, or outcomes), and natural human rhythm.\n"
-        "2. Break rigid AI patterns: if the input uses repetitive 'Label: explanation' or mechanical list structures, weave them into natural, varied phrasing (or keep numbered items only if essential, while completely rewriting the prose inside each item so none of the original phrasing survives).\n"
-        "3. Vary sentence length sharply (high burstiness): pair concise, punchy 6–10 word sentences with richer 20–28 word analytical sentences.\n"
-        "4. Ban all LLM clichés: never use 'delve', 'tapestry', 'testament', 'moreover', 'furthermore', 'crucial', 'pivotal', 'underscores', 'landscape', 'foster', 'realm', 'leverage', 'nuanced', 'comprehensive', 'streamline', or 'in conclusion'.\n"
-        "5. Keep 100% of the factual claims, technical logic, and numbers intact—only transform the linguistic expression.\n"
-        "6. Keep every placeholder token formatted as [[EQ_0000]] or [[TM_0000]] completely untouched.\n"
-        "7. Output ONLY the rewritten text—no commentary, no quotes, no preamble."
+        f"You are {persona}. Your task is Pass 1: Structural Deconstruction.\n"
+        "Completely dismantle the original sentence architecture while keeping 100% of the underlying facts, data, and logic.\n\n"
+        "RULES:\n"
+        "1. Do NOT preserve the original clause order or sentence boundaries. Merge short choppy sentences together, and split long compound sentences into asymmetric units.\n"
+        "2. Eliminate repetitive 'X: Y' colon patterns and uniform bullet cadences by weaving ideas into natural, varied prose unless numbered steps are strictly required—and if numbered, completely invert how each point is phrased.\n"
+        "3. Never echo 3-word phrases from the source text.\n"
+        "4. Leave every [[EQ_0000]] and [[TM_0000]] token untouched.\n"
+        "5. Output ONLY the rewritten prose."
     )
 
 
-async def stream_chunk_tokens(chunk_text: str, tone: str, depth: str):
-    profile = ENGINE_PROFILES.get(depth, ENGINE_PROFILES["balanced"])
-    extra = {"chat_template_kwargs": {"enable_thinking": profile["thinking"]}}
+def build_pass2_prompt(tone: str) -> str:
+    return (
+        "You are a senior human copy-editor performing Pass 2: Cadence & Perplexity Humanization.\n"
+        "AI detectors flag text that has overly smooth, predictable syntax and uniform sentence rhythm. Your job is to introduce authentic human syntactic variety without altering the meaning or tone.\n\n"
+        "STRICT ANTI-DETECTION RULES:\n"
+        "1. High Burstiness: Alternate sharply between crisp, direct sentences (5–9 words) and longer, multi-clause analytical sentences (22–32 words).\n"
+        "2. Asymmetric Openers: Vary how consecutive sentences begin—use prepositional phrases, participial clauses, concrete nouns, or direct verbs rather than repeating 'The...', 'This...', or 'It is...'.\n"
+        "3. Idiomatic Human Word Choice: Prefer concrete, slightly unexpected active verbs over flat academic or corporate filler (e.g., use 'pinpoint', 'strip out', 'hold back', 'track down', 'weigh' instead of 'identify', 'eliminate', 'mitigate', 'investigate', 'evaluate').\n"
+        "4. Zero AI Fingerprints: Never use 'moreover', 'furthermore', 'crucial', 'pivotal', 'underscore', 'delve', 'tapestry', 'testament', 'landscape', 'foster', 'realm', 'leverage', 'nuanced', 'comprehensive', 'streamline', or 'in summary'.\n"
+        "5. Keep every [[EQ_0000]] and [[TM_0000]] placeholder completely unchanged.\n"
+        "6. Output ONLY the final polished text—no explanations, headers, or notes."
+    )
 
+
+async def run_pass1(chunk_text: str, tone: str, model_name: str) -> str:
     completion = await client.chat.completions.create(
-        model=profile["model"],
+        model=model_name,
         messages=[
-            {"role": "system", "content": build_system_prompt(tone)},
+            {"role": "system", "content": build_pass1_prompt(tone)},
+            {
+                "role": "user",
+                "content": f"Restructure and rephrase this passage from scratch:\n\n{chunk_text}",
+            },
+        ],
+        temperature=0.95,
+        top_p=0.96,
+        presence_penalty=0.5,
+        frequency_penalty=0.35,
+        max_tokens=16384,
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        stream=False,
+    )
+    return completion.choices[0].message.content or chunk_text
+
+
+async def stream_pass2(draft_text: str, tone: str, model_name: str, use_thinking: bool):
+    completion = await client.chat.completions.create(
+        model=model_name,
+        messages=[
+            {"role": "system", "content": build_pass2_prompt(tone)},
             {
                 "role": "user",
                 "content": (
-                    "Rewrite the following passage completely in fresh, natural human prose. "
-                    "Do not echo the original wording or sentence structure:\n\n"
-                    f"{chunk_text}"
+                    "Refine the rhythm, word choice, and sentence variety of this draft so it reads "
+                    "unmistakably like an experienced human writer:\n\n"
+                    f"{draft_text}"
                 ),
             },
         ],
-        temperature=profile["temperature"],
-        top_p=profile["top_p"],
-        presence_penalty=0.4,
-        frequency_penalty=0.3,
+        temperature=0.98,
+        top_p=0.96,
+        presence_penalty=0.55,
+        frequency_penalty=0.4,
         max_tokens=16384,
-        extra_body=extra,
+        extra_body={"chat_template_kwargs": {"enable_thinking": use_thinking}},
         stream=True,
     )
 
@@ -182,6 +242,7 @@ async def humanize_endpoint(payload: HumanizeRequest):
             detail=f"Input exceeds the {MAX_WORDS:,}-word limit ({len(words):,} words provided).",
         )
 
+    profile = ENGINE_PROFILES.get(payload.depth, ENGINE_PROFILES["balanced"])
     protected_text, entity_store = protect_entities(payload.text, payload.locked_terms or "")
     chunks = split_into_chunks(protected_text)
     total_chunks = len(chunks)
@@ -194,24 +255,35 @@ async def humanize_endpoint(payload: HumanizeRequest):
                 if idx > 1:
                     yield f"data: {json.dumps({'type': 'token', 'content': '\n\n'})}\n\n"
 
+                # Pass 1: Structural & syntactic deconstruction
+                pass1_draft = await run_pass1(chunk, payload.tone, profile["pass1_model"])
+
+                # Pass 2: Streaming cadence & perplexity disruption
                 pending_buf = ""
-                async for token in stream_chunk_tokens(chunk, payload.tone, payload.depth):
+                async for token in stream_pass2(
+                    pass1_draft,
+                    payload.tone,
+                    profile["pass2_model"],
+                    profile["thinking"],
+                ):
                     pending_buf += token
-                    # Hold back partial [[EQ_xxxx]] or [[TM_xxxx]] tokens until bracket closes
                     if "[[" in pending_buf and "]]" not in pending_buf[pending_buf.rfind("[["):]:
                         safe_cut = pending_buf.rfind("[[")
                         if safe_cut > 0:
-                            emit_text = restore_entities(pending_buf[:safe_cut], entity_store)
+                            segment = apply_human_micro_edits(pending_buf[:safe_cut])
+                            emit_text = restore_entities(segment, entity_store)
                             pending_buf = pending_buf[safe_cut:]
                             yield f"data: {json.dumps({'type': 'token', 'content': emit_text})}\n\n"
                     else:
-                        emit_text = restore_entities(pending_buf, entity_store)
+                        segment = apply_human_micro_edits(pending_buf)
+                        emit_text = restore_entities(segment, entity_store)
                         pending_buf = ""
                         yield f"data: {json.dumps({'type': 'token', 'content': emit_text})}\n\n"
                     await asyncio.sleep(0)
 
                 if pending_buf:
-                    emit_text = restore_entities(pending_buf, entity_store)
+                    segment = apply_human_micro_edits(pending_buf)
+                    emit_text = restore_entities(segment, entity_store)
                     yield f"data: {json.dumps({'type': 'token', 'content': emit_text})}\n\n"
 
             yield f"data: {json.dumps({'type': 'done'})}\n\n"
@@ -237,20 +309,20 @@ async def reroll_sentence(payload: RerollRequest):
     profile = ENGINE_PROFILES["balanced"]
 
     completion = await client.chat.completions.create(
-        model=profile["model"],
+        model=profile["pass2_model"],
         messages=[
             {
                 "role": "system",
                 "content": (
-                    "Provide 2 distinct, natural human rewrites of the user's sentence. "
+                    "Provide 2 distinct, natural human rewrites of the user's sentence with varied rhythm and idiomatic phrasing. "
                     "Keep all [[EQ_xxxx]] tokens unchanged. Return ONLY a valid JSON array of 2 strings."
                 ),
             },
             {"role": "user", "content": protected_sentence},
         ],
-        temperature=0.95,
-        top_p=0.95,
-        presence_penalty=0.45,
+        temperature=0.98,
+        top_p=0.96,
+        presence_penalty=0.5,
         max_tokens=512,
         extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         stream=False,
@@ -263,7 +335,11 @@ async def reroll_sentence(payload: RerollRequest):
     except Exception:
         variants = [line.strip("- •\"'") for line in raw.splitlines() if line.strip()][:2]
 
-    restored = [restore_entities(v, entity_store) for v in variants[:2] if isinstance(v, str)]
+    restored = [
+        restore_entities(apply_human_micro_edits(v), entity_store)
+        for v in variants[:2]
+        if isinstance(v, str)
+    ]
     return {"variants": restored}
 
 
