@@ -7,6 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <style>
     :root {
       --bg-canvas: #FAF9F6;
@@ -41,12 +44,12 @@
     header {
       border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-surface);
-      padding: 1rem 2rem;
+      padding: 0.9rem 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.85rem;
     }
 
     .brand {
@@ -64,7 +67,7 @@
     }
 
     .brand-tag {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 500;
       color: var(--accent-forest);
       background: var(--accent-tint);
@@ -75,27 +78,36 @@
     .controls {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
+    }
+
+    select, .term-input {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.48rem 0.8rem;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--ink-primary);
     }
 
     select {
       appearance: none;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      border-radius: 8px;
-      padding: 0.5rem 2rem 0.5rem 0.85rem;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--ink-primary);
+      padding-right: 1.9rem;
       cursor: pointer;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 0.65rem center;
+      background-position: right 0.6rem center;
     }
 
-    select:focus {
+    .term-input {
+      width: 210px;
+      font-weight: 400;
+    }
+
+    select:focus, .term-input:focus {
       outline: none;
       border-color: var(--accent-forest);
     }
@@ -105,9 +117,9 @@
       color: #FFFFFF;
       border: none;
       border-radius: 8px;
-      padding: 0.55rem 1.25rem;
+      padding: 0.52rem 1.2rem;
       font-family: inherit;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
@@ -129,10 +141,10 @@
       background: var(--bg-surface);
       color: var(--ink-secondary);
       border: 1px solid var(--border-hairline);
-      border-radius: 8px;
-      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      padding: 0.36rem 0.72rem;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -143,21 +155,65 @@
       color: var(--ink-primary);
     }
 
+    .btn-secondary.active {
+      background: var(--accent-tint);
+      border-color: var(--accent-forest);
+      color: var(--accent-forest);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-bar {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0.9rem auto 0;
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .metrics-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .metric-pill strong {
+      color: var(--accent-forest);
+      font-weight: 600;
+    }
+
     main {
       flex: 1;
       max-width: 1440px;
       width: 100%;
       margin: 0 auto;
-      padding: 1.5rem 2rem;
+      padding: 0.9rem 2rem 1.5rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
+      gap: 1.4rem;
     }
 
-    @media (max-width: 900px) {
-      main {
+    @media (max-width: 960px) {
+      main, .telemetry-bar {
         grid-template-columns: 1fr;
-        padding: 1rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
       }
     }
 
@@ -167,32 +223,41 @@
       border-radius: 12px;
       display: flex;
       flex-direction: column;
-      min-height: 66vh;
+      min-height: 64vh;
       position: relative;
       overflow: hidden;
     }
 
     .pane-header {
-      padding: 0.85rem 1.25rem;
+      padding: 0.75rem 1.15rem;
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--bg-canvas);
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .pane-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--ink-secondary);
     }
 
+    .pane-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
     .word-counter {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
+      margin-right: 0.25rem;
     }
 
     .word-counter.limit-exceeded {
@@ -200,7 +265,7 @@
       font-weight: 600;
     }
 
-    textarea {
+    textarea, .rich-output {
       flex: 1;
       width: 100%;
       border: none;
@@ -208,9 +273,11 @@
       padding: 1.35rem;
       font-family: 'Newsreader', Georgia, serif;
       font-size: 1.08rem;
-      line-height: 1.72;
+      line-height: 1.75;
       color: var(--ink-primary);
       background: transparent;
+      overflow-y: auto;
+      white-space: pre-wrap;
     }
 
     textarea:focus {
@@ -222,17 +289,93 @@
       font-style: italic;
     }
 
-    /* Circular Loading Overlay */
+    .rich-output {
+      display: none;
+    }
+
+    .rich-output.active {
+      display: block;
+    }
+
+    .diff-new {
+      background-color: var(--accent-tint);
+      border-bottom: 1.5px solid #95D5B2;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .sentence-span {
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .sentence-span:hover {
+      background: #F4F4F5;
+      text-decoration: underline dotted var(--accent-forest);
+    }
+
+    /* Sentence Reroll Popover */
+    .reroll-popover {
+      position: fixed;
+      z-index: 50;
+      width: 360px;
+      max-width: 92vw;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+      padding: 0.9rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .reroll-popover.active {
+      display: flex;
+    }
+
+    .reroll-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .reroll-option {
+      text-align: left;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      padding: 0.6rem 0.75rem;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 0.96rem;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .reroll-option:hover {
+      border-color: var(--accent-forest);
+      background: var(--accent-tint);
+    }
+
+    /* Circular Loading Badge & Overlay */
     .loader-overlay {
       position: absolute;
-      inset: 45px 0 0 0;
-      background: rgba(255, 255, 255, 0.88);
+      inset: 46px 0 0 0;
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(2px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: 0.9rem;
       z-index: 10;
     }
 
@@ -241,12 +384,26 @@
     }
 
     .circular-spinner {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border: 3.5px solid var(--border-hairline);
       border-top-color: var(--accent-forest);
       border-radius: 50%;
-      animation: spin 0.85s linear infinite;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .mini-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--border-hairline);
+      border-top-color: var(--accent-forest);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .mini-spinner.active {
+      display: inline-block;
     }
 
     @keyframes spin {
@@ -254,7 +411,7 @@
     }
 
     .loader-status {
-      font-size: 0.875rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--ink-primary);
     }
@@ -266,19 +423,21 @@
 
     .status-banner {
       display: none;
-      margin: 0 2rem;
-      padding: 0.75rem 1rem;
+      max-width: 1440px;
+      width: calc(100% - 4rem);
+      margin: 0.85rem auto 0;
+      padding: 0.7rem 1rem;
       border-radius: 8px;
       background: #FEF2F2;
       border: 1px solid #FECACA;
       color: var(--danger);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     footer {
       border-top: 1px solid var(--border-hairline);
       background: var(--bg-surface);
-      padding: 0.9rem 2rem;
+      padding: 0.85rem 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -302,6 +461,14 @@
     </div>
 
     <div class="controls">
+      <input
+        type="text"
+        id="lockedTermsInput"
+        class="term-input"
+        placeholder="Lock terms (comma-separated)"
+        title="Terms that must never be altered (e.g. CAMS-Net, PRISM-Net)"
+      />
+
       <select id="toneSelect" aria-label="Writing Register">
         <option value="professional">Register: Executive & Professional</option>
         <option value="academic">Register: Academic & Publication</option>
@@ -321,26 +488,45 @@
 
   <div id="errorBanner" class="status-banner"></div>
 
+  <div class="telemetry-bar">
+    <div class="metrics-group">
+      <div class="metric-pill">Lexical Novelty: <strong id="noveltyMetric">—</strong></div>
+      <div class="metric-pill">Sentence Burstiness: <strong id="burstinessMetric">—</strong></div>
+      <div class="metric-pill">Protected Equations: <strong id="eqCountMetric">0</strong></div>
+    </div>
+    <div class="metrics-group">
+      <button id="toggleDiffBtn" class="btn-secondary" title="Highlight rewritten phrases">Highlight Changes</button>
+      <button id="toggleMathBtn" class="btn-secondary" title="Render LaTeX equations visually">Preview Math</button>
+      <button id="toggleRerollBtn" class="btn-secondary" title="Click any output sentence for alternatives">Sentence Reroll</button>
+    </div>
+  </div>
+
   <main>
     <section class="pane">
       <div class="pane-header">
         <span class="pane-label">Source Manuscript</span>
-        <div style="display:flex; align-items:center; gap:0.75rem;">
+        <div class="pane-actions">
           <span id="inputWordCount" class="word-counter">0 / 30,000 words</span>
+          <input type="file" id="fileInput" accept=".txt,.md,.tex" hidden />
+          <button id="uploadBtn" class="btn-secondary">Upload</button>
           <button id="clearBtn" class="btn-secondary">Clear</button>
         </div>
       </div>
       <textarea
         id="inputText"
-        placeholder="Paste your draft here (up to 30,000 words). Inline and display equations such as $E = mc^2$ or $$\int_a^b f(x)\,dx$$ are automatically locked and preserved..."
+        placeholder="Paste your text or upload a .txt / .md / .tex file (up to 30,000 words). Equations such as $E = mc^2$ or $$\int_a^b f(x)\,dx$$ are automatically locked..."
       ></textarea>
     </section>
 
     <section class="pane">
       <div class="pane-header">
-        <span class="pane-label">Humanized Output</span>
-        <div style="display:flex; align-items:center; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="pane-label">Humanized Output</span>
+          <span id="streamSpinner" class="mini-spinner"></span>
+        </div>
+        <div class="pane-actions">
           <span id="outputWordCount" class="word-counter">0 words</span>
+          <button id="downloadBtn" class="btn-secondary">Export</button>
           <button id="copyBtn" class="btn-secondary">Copy</button>
         </div>
       </div>
@@ -348,59 +534,269 @@
       <div id="loaderOverlay" class="loader-overlay">
         <div class="circular-spinner"></div>
         <div id="loaderStatus" class="loader-status">Humanizing manuscript...</div>
-        <div id="loaderSub" class="loader-sub">Locking equations & refining cadence</div>
+        <div id="loaderSub" class="loader-sub">Locking equations & restructuring prose</div>
       </div>
 
       <textarea
         id="outputText"
         readonly
-        placeholder="Refined, natural human prose will appear here..."
+        placeholder="Re-architected, natural human prose will stream here..."
       ></textarea>
+
+      <div id="richOutput" class="rich-output"></div>
     </section>
   </main>
 
+  <div id="rerollPopover" class="reroll-popover">
+    <div class="reroll-header">
+      <span>Alternative Phrasings</span>
+      <button id="closePopoverBtn" class="btn-secondary" style="padding:0.15rem 0.45rem;">✕</button>
+    </div>
+    <div id="rerollBody" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+  </div>
+
   <footer>
-    <span>Mathematical expressions, LaTeX notation, and symbols remain untouched.</span>
+    <span>Mathematical expressions, LaTeX environments, and locked terms remain untouched.</span>
     <span class="credit">Made By Sourish Dey</span>
   </footer>
 
   <script>
     const inputText = document.getElementById('inputText');
     const outputText = document.getElementById('outputText');
+    const richOutput = document.getElementById('richOutput');
     const inputWordCount = document.getElementById('inputWordCount');
     const outputWordCount = document.getElementById('outputWordCount');
     const humanizeBtn = document.getElementById('humanizeBtn');
     const clearBtn = document.getElementById('clearBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileInput = document.getElementById('fileInput');
+    const downloadBtn = document.getElementById('downloadBtn');
     const copyBtn = document.getElementById('copyBtn');
     const toneSelect = document.getElementById('toneSelect');
     const depthSelect = document.getElementById('depthSelect');
+    const lockedTermsInput = document.getElementById('lockedTermsInput');
     const loaderOverlay = document.getElementById('loaderOverlay');
+    const streamSpinner = document.getElementById('streamSpinner');
     const loaderStatus = document.getElementById('loaderStatus');
     const loaderSub = document.getElementById('loaderSub');
     const errorBanner = document.getElementById('errorBanner');
 
+    const noveltyMetric = document.getElementById('noveltyMetric');
+    const burstinessMetric = document.getElementById('burstinessMetric');
+    const eqCountMetric = document.getElementById('eqCountMetric');
+
+    const toggleDiffBtn = document.getElementById('toggleDiffBtn');
+    const toggleMathBtn = document.getElementById('toggleMathBtn');
+    const toggleRerollBtn = document.getElementById('toggleRerollBtn');
+    const rerollPopover = document.getElementById('rerollPopover');
+    const rerollBody = document.getElementById('rerollBody');
+    const closePopoverBtn = document.getElementById('closePopoverBtn');
+
     const MAX_WORDS = 30000;
+    let activeViewMode = 'plain'; // 'plain' | 'diff' | 'math' | 'reroll'
 
     function countWords(str) {
       const trimmed = str.trim();
       return trimmed ? trimmed.split(/\s+/).length : 0;
     }
 
-    inputText.addEventListener('input', () => {
-      const count = countWords(inputText.value);
+    function countEquations(str) {
+      const matches = str.match(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\\begin\{(?:equation|align|gather|multline|eqnarray)\*?\}[\s\S]+?\\end\{(?:equation|align|gather|multline|eqnarray)\*?\}|(?<!\$)\$(?!\$)(?:\\.|[^$\n])+?(?<!\$)\$(?!\$))/g);
+      return matches ? matches.length : 0;
+    }
+
+    function updateInputMetrics() {
+      const val = inputText.value;
+      const count = countWords(val);
       inputWordCount.textContent = `${count.toLocaleString()} / 30,000 words`;
+      eqCountMetric.textContent = countEquations(val);
       if (count > MAX_WORDS) {
         inputWordCount.classList.add('limit-exceeded');
       } else {
         inputWordCount.classList.remove('limit-exceeded');
       }
+    }
+
+    function computeOutputAnalytics(src, out) {
+      if (!src.trim() || !out.trim()) {
+        noveltyMetric.textContent = '—';
+        burstinessMetric.textContent = '—';
+        return;
+      }
+
+      // 3-gram lexical novelty
+      const getTrigrams = (s) => {
+        const words = s.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+        const set = new Set();
+        for (let i = 0; i <= words.length - 3; i++) {
+          set.add(`${words[i]} ${words[i + 1]} ${words[i + 2]}`);
+        }
+        return set;
+      };
+
+      const srcTri = getTrigrams(src);
+      const outTri = getTrigrams(out);
+      if (outTri.size > 0) {
+        let novel = 0;
+        outTri.forEach(t => { if (!srcTri.has(t)) novel++; });
+        const pct = Math.round((novel / outTri.size) * 100);
+        noveltyMetric.textContent = `${pct}%`;
+      } else {
+        noveltyMetric.textContent = '100%';
+      }
+
+      // Sentence length standard deviation (Burstiness)
+      const sentences = out.split(/[.!?]+/).map(s => countWords(s)).filter(n => n > 0);
+      if (sentences.length > 1) {
+        const mean = sentences.reduce((a, b) => a + b, 0) / sentences.length;
+        const variance = sentences.reduce((acc, n) => acc + Math.pow(n - mean, 2), 0) / sentences.length;
+        const std = Math.sqrt(variance).toFixed(1);
+        burstinessMetric.textContent = `${std} σ`;
+      } else {
+        burstinessMetric.textContent = 'Natural';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function setViewMode(mode) {
+      activeViewMode = (activeViewMode === mode) ? 'plain' : mode;
+      toggleDiffBtn.classList.toggle('active', activeViewMode === 'diff');
+      toggleMathBtn.classList.toggle('active', activeViewMode === 'math');
+      toggleRerollBtn.classList.toggle('active', activeViewMode === 'reroll');
+      rerollPopover.classList.remove('active');
+
+      const out = outputText.value;
+      if (activeViewMode === 'plain' || !out.trim()) {
+        outputText.style.display = 'block';
+        richOutput.classList.remove('active');
+        return;
+      }
+
+      outputText.style.display = 'none';
+      richOutput.classList.add('active');
+
+      if (activeViewMode === 'diff') {
+        const srcWords = new Set(inputText.value.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/));
+        const tokens = out.split(/(\s+)/);
+        richOutput.innerHTML = tokens.map(tok => {
+          if (/^\s+$/.test(tok)) return tok;
+          const clean = tok.toLowerCase().replace(/[^a-z0-9]/g, '');
+          if (clean.length > 2 && !srcWords.has(clean)) {
+            return `<span class="diff-new">${escapeHtml(tok)}</span>`;
+          }
+          return escapeHtml(tok);
+        }).join('');
+      } else if (activeViewMode === 'math') {
+        richOutput.innerHTML = escapeHtml(out);
+        if (window.renderMathInElement) {
+          renderMathInElement(richOutput, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+            ],
+            throwOnError: false,
+          });
+        }
+      } else if (activeViewMode === 'reroll') {
+        const parts = out.match(/[^.!?]+[.!?]+|\s+|[^.!?]+$/g) || [out];
+        richOutput.innerHTML = parts.map((part, idx) => {
+          if (/^\s+$/.test(part) || countWords(part) < 3) return escapeHtml(part);
+          return `<span class="sentence-span" data-idx="${idx}">${escapeHtml(part)}</span>`;
+        }).join('');
+      }
+    }
+
+    toggleDiffBtn.addEventListener('click', () => setViewMode('diff'));
+    toggleMathBtn.addEventListener('click', () => setViewMode('math'));
+    toggleRerollBtn.addEventListener('click', () => setViewMode('reroll'));
+
+    richOutput.addEventListener('click', async (e) => {
+      if (activeViewMode !== 'reroll') return;
+      const span = e.target.closest('.sentence-span');
+      if (!span) return;
+
+      const sentence = span.textContent.trim();
+      const rect = span.getBoundingClientRect();
+      rerollPopover.style.top = `${Math.min(window.innerHeight - 210, rect.bottom + 8)}px`;
+      rerollPopover.style.left = `${Math.min(window.innerWidth - 380, Math.max(16, rect.left))}px`;
+      rerollPopover.classList.add('active');
+      rerollBody.innerHTML = '<div style="font-size:0.82rem; color:#71717A;">Generating human alternatives...</div>';
+
+      try {
+        const res = await fetch('/api/reroll', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sentence, tone: toneSelect.value }),
+        });
+        const data = await res.json();
+        if (!data.variants || !data.variants.length) {
+          rerollBody.innerHTML = '<div style="font-size:0.82rem; color:#B91C1C;">No alternatives returned.</div>';
+          return;
+        }
+        rerollBody.innerHTML = '';
+        data.variants.forEach(variant => {
+          const btn = document.createElement('button');
+          btn.className = 'reroll-option';
+          btn.textContent = variant;
+          btn.addEventListener('click', () => {
+            outputText.value = outputText.value.replace(sentence, variant);
+            computeOutputAnalytics(inputText.value, outputText.value);
+            rerollPopover.classList.remove('active');
+            setViewMode('reroll');
+            setViewMode('reroll');
+          });
+          rerollBody.appendChild(btn);
+        });
+      } catch {
+        rerollBody.innerHTML = '<div style="font-size:0.82rem; color:#B91C1C;">Failed to fetch alternatives.</div>';
+      }
+    });
+
+    closePopoverBtn.addEventListener('click', () => rerollPopover.classList.remove('active'));
+
+    inputText.addEventListener('input', updateInputMetrics);
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        inputText.value = ev.target.result || '';
+        updateInputMetrics();
+      };
+      reader.readAsText(file);
+      fileInput.value = '';
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!outputText.value.trim()) return;
+      const blob = new Blob([outputText.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'prosecraft-humanized.txt';
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     clearBtn.addEventListener('click', () => {
       inputText.value = '';
       outputText.value = '';
-      inputWordCount.textContent = '0 / 30,000 words';
+      richOutput.innerHTML = '';
+      setViewMode('plain');
+      updateInputMetrics();
       outputWordCount.textContent = '0 words';
+      noveltyMetric.textContent = '—';
+      burstinessMetric.textContent = '—';
       errorBanner.style.display = 'none';
     });
 
@@ -420,9 +816,10 @@
     humanizeBtn.addEventListener('click', async () => {
       const text = inputText.value.trim();
       errorBanner.style.display = 'none';
+      setViewMode('plain');
 
       if (!text) {
-        showError('Please enter text to humanize.');
+        showError('Please enter or upload text to humanize.');
         return;
       }
 
@@ -436,8 +833,9 @@
       outputWordCount.textContent = '0 words';
       humanizeBtn.disabled = true;
       loaderOverlay.classList.add('active');
+      streamSpinner.classList.add('active');
       loaderStatus.textContent = 'Humanizing manuscript...';
-      loaderSub.textContent = 'Locking equations & processing section 1';
+      loaderSub.textContent = 'Locking equations & restructuring prose';
 
       try {
         const response = await fetch('/api/humanize', {
@@ -447,6 +845,7 @@
             text,
             tone: toneSelect.value,
             depth: depthSelect.value,
+            locked_terms: lockedTermsInput.value,
           }),
         });
 
@@ -458,6 +857,7 @@
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
+        let firstTokenArrived = false;
 
         while (true) {
           const { value, done } = await reader.read();
@@ -471,21 +871,29 @@
             if (!line.startsWith('data: ')) continue;
             const payload = JSON.parse(line.slice(6));
 
-            if (payload.type === 'chunk') {
+            if (payload.type === 'progress') {
               loaderStatus.textContent = `Refining section ${payload.index} of ${payload.total}...`;
-              loaderSub.textContent = 'Preserving equations & natural sentence cadence';
-              outputText.value += (outputText.value ? '\n\n' : '') + payload.content;
+            } else if (payload.type === 'token') {
+              if (!firstTokenArrived) {
+                firstTokenArrived = true;
+                loaderOverlay.classList.remove('active');
+              }
+              outputText.value += payload.content;
+              outputText.scrollTop = outputText.scrollHeight;
               outputWordCount.textContent = `${countWords(outputText.value).toLocaleString()} words`;
             } else if (payload.type === 'error') {
               throw new Error(payload.message);
             }
           }
         }
+
+        computeOutputAnalytics(text, outputText.value);
       } catch (err) {
         showError(err.message || 'An unexpected error occurred.');
       } finally {
         humanizeBtn.disabled = false;
         loaderOverlay.classList.remove('active');
+        streamSpinner.classList.remove('active');
       }
     });
   </script>
