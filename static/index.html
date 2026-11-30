@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProseCraft — Editorial Humanization Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3F2EE;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --border-hairline: #E4E4E7;
+      --accent-forest: #1B4332;
+      --accent-forest-hover: #122E22;
+      --accent-tint: #EDF5F0;
+      --danger: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .brand-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent-forest);
+      background: var(--accent-tint);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    select {
+      appearance: none;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.5rem 2rem 0.5rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent-forest);
+    }
+
+    .btn-primary {
+      background: var(--accent-forest);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-forest-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+    }
+
+    .pane {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 66vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pane-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-canvas);
+    }
+
+    .pane-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .word-counter {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .word-counter.limit-exceeded {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      resize: none;
+      padding: 1.35rem;
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.72;
+      color: var(--ink-primary);
+      background: transparent;
+    }
+
+    textarea:focus {
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: #A1A1AA;
+      font-style: italic;
+    }
+
+    /* Circular Loading Overlay */
+    .loader-overlay {
+      position: absolute;
+      inset: 45px 0 0 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .loader-overlay.active {
+      display: flex;
+    }
+
+    .circular-spinner {
+      width: 44px;
+      height: 44px;
+      border: 3.5px solid var(--border-hairline);
+      border-top-color: var(--accent-forest);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-status {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .loader-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .status-banner {
+      display: none;
+      margin: 0 2rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--danger);
+      font-size: 0.85rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .credit {
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-title">ProseCraft</span>
+      <span class="brand-tag">Equation-Safe • Up to 30,000 Words</span>
+    </div>
+
+    <div class="controls">
+      <select id="toneSelect" aria-label="Writing Register">
+        <option value="professional">Register: Executive & Professional</option>
+        <option value="academic">Register: Academic & Publication</option>
+        <option value="conversational">Register: Natural & Conversational</option>
+      </select>
+
+      <select id="depthSelect" aria-label="Refinement Mode">
+        <option value="balanced">Pass: Fast Editorial (Long-Form)</option>
+        <option value="deep">Pass: Deep Structural Polish</option>
+      </select>
+
+      <button id="humanizeBtn" class="btn-primary">
+        <span>Humanize Prose</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="errorBanner" class="status-banner"></div>
+
+  <main>
+    <section class="pane">
+      <div class="pane-header">
+        <span class="pane-label">Source Manuscript</span>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span id="inputWordCount" class="word-counter">0 / 30,000 words</span>
+          <button id="clearBtn" class="btn-secondary">Clear</button>
+        </div>
+      </div>
+      <textarea
+        id="inputText"
+        placeholder="Paste your draft here (up to 30,000 words). Inline and display equations such as $E = mc^2$ or $$\int_a^b f(x)\,dx$$ are automatically locked and preserved..."
+      ></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-header">
+        <span class="pane-label">Humanized Output</span>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span id="outputWordCount" class="word-counter">0 words</span>
+          <button id="copyBtn" class="btn-secondary">Copy</button>
+        </div>
+      </div>
+
+      <div id="loaderOverlay" class="loader-overlay">
+        <div class="circular-spinner"></div>
+        <div id="loaderStatus" class="loader-status">Humanizing manuscript...</div>
+        <div id="loaderSub" class="loader-sub">Locking equations & refining cadence</div>
+      </div>
+
+      <textarea
+        id="outputText"
+        readonly
+        placeholder="Refined, natural human prose will appear here..."
+      ></textarea>
+    </section>
+  </main>
+
+  <footer>
+    <span>Mathematical expressions, LaTeX notation, and symbols remain untouched.</span>
+    <span class="credit">Made By Sourish Dey</span>
+  </footer>
+
+  <script>
+    const inputText = document.getElementById('inputText');
+    const outputText = document.getElementById('outputText');
+    const inputWordCount = document.getElementById('inputWordCount');
+    const outputWordCount = document.getElementById('outputWordCount');
+    const humanizeBtn = document.getElementById('humanizeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const toneSelect = document.getElementById('toneSelect');
+    const depthSelect = document.getElementById('depthSelect');
+    const loaderOverlay = document.getElementById('loaderOverlay');
+    const loaderStatus = document.getElementById('loaderStatus');
+    const loaderSub = document.getElementById('loaderSub');
+    const errorBanner = document.getElementById('errorBanner');
+
+    const MAX_WORDS = 30000;
+
+    function countWords(str) {
+      const trimmed = str.trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
+    }
+
+    inputText.addEventListener('input', () => {
+      const count = countWords(inputText.value);
+      inputWordCount.textContent = `${count.toLocaleString()} / 30,000 words`;
+      if (count > MAX_WORDS) {
+        inputWordCount.classList.add('limit-exceeded');
+      } else {
+        inputWordCount.classList.remove('limit-exceeded');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputText.value = '';
+      outputText.value = '';
+      inputWordCount.textContent = '0 / 30,000 words';
+      outputWordCount.textContent = '0 words';
+      errorBanner.style.display = 'none';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!outputText.value) return;
+      await navigator.clipboard.writeText(outputText.value);
+      const orig = copyBtn.textContent;
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = orig; }, 1600);
+    });
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    humanizeBtn.addEventListener('click', async () => {
+      const text = inputText.value.trim();
+      errorBanner.style.display = 'none';
+
+      if (!text) {
+        showError('Please enter text to humanize.');
+        return;
+      }
+
+      const words = countWords(text);
+      if (words > MAX_WORDS) {
+        showError(`Your manuscript has ${words.toLocaleString()} words. Please keep it under 30,000 words.`);
+        return;
+      }
+
+      outputText.value = '';
+      outputWordCount.textContent = '0 words';
+      humanizeBtn.disabled = true;
+      loaderOverlay.classList.add('active');
+      loaderStatus.textContent = 'Humanizing manuscript...';
+      loaderSub.textContent = 'Locking equations & processing section 1';
+
+      try {
+        const response = await fetch('/api/humanize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            tone: toneSelect.value,
+            depth: depthSelect.value,
+          }),
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.detail || 'Processing failed.');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const payload = JSON.parse(line.slice(6));
+
+            if (payload.type === 'chunk') {
+              loaderStatus.textContent = `Refining section ${payload.index} of ${payload.total}...`;
+              loaderSub.textContent = 'Preserving equations & natural sentence cadence';
+              outputText.value += (outputText.value ? '\n\n' : '') + payload.content;
+              outputWordCount.textContent = `${countWords(outputText.value).toLocaleString()} words`;
+            } else if (payload.type === 'error') {
+              throw new Error(payload.message);
+            }
+          }
+        }
+      } catch (err) {
+        showError(err.message || 'An unexpected error occurred.');
+      } finally {
+        humanizeBtn.disabled = false;
+        loaderOverlay.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
